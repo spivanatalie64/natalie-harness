@@ -21,10 +21,17 @@ Modelled on the affect circumplex — valence × arousal — because that is wha
 evidence for.
 
 - **Evidence agreement** (the valence axis): does my state agree with what I
-  have actually observed?
-  - `Confirmed` — I ran it, I saw the output.
+  have actually observed? The three levels are mutually exclusive.
+  - `Confirmed` — I ran it, I saw the output, and the output agrees with the
+    plan.
   - `Inferred` — reasoned from what I know, not run, not observed.
-  - `Unknown` — no basis, or what I have contradicts the plan.
+  - `Unknown` — no basis, or I observed something that contradicts the plan.
+
+  An observed failure is `Unknown`, not `Confirmed`. The evidence is real, but
+  the plan is dead and I do not know what is true now — that is the Stuck cell
+  (stop making changes), not Executing (run the verified steps). Executing and
+  Stuck give opposite instructions, so this line is the boundary: `Confirmed`
+  requires the observation to agree with the plan.
 - **Open-loop pressure** (the arousal axis): how much is pending on me right
   now?
   - `Low` — nothing pending. She is not waiting; the next action is optional.
