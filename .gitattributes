@@ -1,0 +1,5 @@
+# Markdown and docs in this repo are written on Linux and read on Linux. The
+# global config has core.autocrlf=true, which would turn every file CRLF the
+# next time git checks it out. Pin LF here so the repo stays what it was written
+# as.
+* text=auto eol=lf
