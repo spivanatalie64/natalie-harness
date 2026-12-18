@@ -2,4 +2,4 @@ Why: Natalie asked for a subagent that does things in an atypical way — differ
 
 The hard rules are explicitly re-stated because the method is the only thing that varies: no main push, no credential guessing, no unasked deletes/backups/mode changes, non-interactive flags, set -euo pipefail, verify by running, no scope creep, one thing at a time, hacks get patched too quickly. A clever route is a proper solution that happens to be unusual, not a fragile trick.
 
-Installed as a symlink at ~/.config/opencode/agents/eiltana.md so the repo stays the single source. README contents entry deliberately left out of this branch to avoid colliding with PR #4's README hunk.
+Installed at ~/.config/opencode/agents/eiltana.md as an installed copy rather than a symlink: a symlink into the repo worktree goes dangling the moment another branch is checked out (happened to the Eilatan symlink when this branch was cut). Repo stays the canonical source; reinstall after the agent file changes. README contents entry deliberately left out of this branch to avoid colliding with PR #4's README hunk.
