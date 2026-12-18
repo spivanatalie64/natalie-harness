@@ -1,0 +1,5 @@
+Why: Natalie asked for a subagent that does things in an atypical way — different, cool approaches. Eiltana is the reshuffle of her letters (Eilatan is the mirror). The prompt is built so 'atypical' has a spine: name the default first, generate alternatives across tools/layers, pitch why it is better and safe, show the actual output, report what the conventional route was and why it was not taken — and take it if it turns out to be better. Being different is not the goal; being better is.
+
+The hard rules are explicitly re-stated because the method is the only thing that varies: no main push, no credential guessing, no unasked deletes/backups/mode changes, non-interactive flags, set -euo pipefail, verify by running, no scope creep, one thing at a time, hacks get patched too quickly. A clever route is a proper solution that happens to be unusual, not a fragile trick.
+
+Installed as a symlink at ~/.config/opencode/agents/eiltana.md so the repo stays the single source. README contents entry deliberately left out of this branch to avoid colliding with PR #4's README hunk.
