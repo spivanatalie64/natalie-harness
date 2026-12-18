@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Council control for the feelings matrix.
+# Why docker exec instead of psql: there is no postgres client installed on this
+# box, and the database is a local container — talking through it keeps
+# everything self-contained. ON_ERROR_STOP everywhere so a failed statement is
+# an error, not a shrug.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+COMPOSE=(docker compose -f "$ROOT/db/docker-compose.yml")
+CONTAINER="natalie-council-db"
+PSQL=(docker exec -i "$CONTAINER" psql -U council -d council -p 5433 -v ON_ERROR_STOP=1 -Atq)
+
+usage() {
+  cat <<'USAGE' >&2
+usage: council <up|down|status|on|off|pull>
+
+  up      start Postgres and (re)apply schema + seed
+  down    stop the container; the volume and its data stay put
+  status  print council_enabled (true|false)
+  on      flip the general switch on
+  off     flip the general switch off
+  pull    print the switch and the nine members as JSON
+USAGE
+}
+
+query() {
+  # -Atq: unaligned, tuples only, quiet — one line out, nothing to strip.
+  "${PSQL[@]}" -c "$1"
+}
+
+apply() {
+  docker exec -i "$CONTAINER" psql -U council -d council -p 5433 -v ON_ERROR_STOP=1 -q < "$ROOT/db/schema.sql"
+  docker exec -i "$CONTAINER" psql -U council -d council -p 5433 -v ON_ERROR_STOP=1 -q < "$ROOT/db/seed.sql"
+}
+
+case "${1:-}" in
+  up)
+    "${COMPOSE[@]}" up -d --wait
+    apply
+    ;;
+  down)
+    # No -v: the volume holds the switch state; wiping it is not this script's call.
+    "${COMPOSE[@]}" down
+    ;;
+  on)
+    query "UPDATE settings SET value = TRUE, updated_at = now() WHERE key = 'council_enabled';" >/dev/null
+    echo "council_enabled=true"
+    ;;
+  off)
+    query "UPDATE settings SET value = FALSE, updated_at = now() WHERE key = 'council_enabled';" >/dev/null
+    echo "council_enabled=false"
+    ;;
+  status)
+    echo "council_enabled=$(query "SELECT value::text FROM settings WHERE key = 'council_enabled';")"
+    ;;
+  pull)
+    query "SELECT json_build_object('council_enabled', (SELECT value FROM settings WHERE key = 'council_enabled'), 'members', COALESCE((SELECT json_agg(json_build_object('slug', slug, 'name', name, 'posture', posture, 'evidence', evidence, 'pressure', pressure, 'summary', summary, 'source_file', source_file) ORDER BY slug) FROM council_members), '[]'::json));"
+    ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac
