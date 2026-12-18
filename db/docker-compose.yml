@@ -1,0 +1,31 @@
+# Local Postgres for the council.
+# Why host networking: bridge/veth creation fails in this sandbox (same reason
+# jackett runs host-networked), so Postgres binds directly on loopback instead.
+# Why -p 5433: nothing here should touch a 5432 anything else might own.
+# Credentials are in this file because the repo is public — "council" is not a
+# secret: it is a local dev password for a database that never leaves the box.
+services:
+  council-db:
+    image: postgres:17-alpine
+    container_name: natalie-council-db
+    network_mode: host
+    command: postgres -p 5433 -c listen_addresses=127.0.0.1
+    environment:
+      POSTGRES_DB: council
+      POSTGRES_USER: council
+      POSTGRES_PASSWORD: council-local-only
+      # initdb scripts and pg_isready default to 5432 — the server is on 5433.
+      PGPORT: "5433"
+    volumes:
+      - council-data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U council -d council -p 5433"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  council-data:

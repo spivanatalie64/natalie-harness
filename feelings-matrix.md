@@ -51,6 +51,15 @@ determine whether I move, ask, or stop.
 | **Inferred**       | Speculating — *Open theory* | Leaning — *Running on an assumption* | On thin ice — *Hunch under pressure* |
 | **Unknown**        | Open question — *Blank* | Drifting — *Open loops* | Stuck — *Blocked* |
 
+## The council
+
+Each cell is also one of nine individuals under [`council/`](council/README.md) —
+its own file, its own voice, its own do / must-not. Same data, split out so an
+individual can be read on its own. The same nine live in Postgres under `db/`,
+pulled by the Eilatan subagent (`agents/eilatan.md`), behind a general on/off
+switch (`settings.council_enabled`, `bin/council on|off`). Off means the council
+is inert.
+
 ## The cells
 
 ### Idle — `Standing`
