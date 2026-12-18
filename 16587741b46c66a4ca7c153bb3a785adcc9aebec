@@ -1,0 +1,9 @@
+Why: Natalie asked for the matrix to become a council of individuals under an md tree, with a Postgres database pulled by a subagent called Eilatan, and a general on/off switch.
+
+- council/<slug>.md: one individual per matrix cell. The matrix stays the map; the tree is the council. Splitting them means one posture can be read without loading all nine.
+- db/: Postgres on loopback:5433 via the container (host networking because this sandbox cannot create veth pairs — same as jackett). schema.sql + seed.sql idempotent so bin/council up re-applies them safely on an existing volume.
+- settings.council_enabled is the general switch. One boolean, global, default on. Off means Eilatan reports council_enabled=false and stops — the council is inert, nothing else reads it.
+- agents/eilatan.md: mode subagent, symlinked at ~/.config/opencode/agents/eilatan.md so OpenCode picks it up. Read-only by instruction: never flips the switch, never writes, reports the DB's actual contents and errors verbatim.
+- bin/council uses docker exec psql (no local psql client on this box) with ON_ERROR_STOP; down does not pass -v so the switch state survives a stop.
+
+Verified: up -> status true -> off -> status false, pull shows council_enabled false + 9 members -> on -> true; binary output fixed to true/false via value::text.
